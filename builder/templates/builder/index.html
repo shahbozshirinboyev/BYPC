@@ -149,6 +149,28 @@ h2{font:800 26px "Bricolage Grotesque",sans-serif;margin:2px 0 3px;letter-spacin
 .ssd-title{margin:0;font:700 13px/1.3 Onest,sans-serif;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ssd-detail{font:600 11px/1.3 "JetBrains Mono",monospace;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}
 .card-ssd .pr{margin:0;font:800 16px "Bricolage Grotesque",sans-serif;color:var(--acc)}
+.cards.cards-mb{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
+.card-mb{flex-direction:row;align-items:flex-start;gap:12px;padding:10px 12px;min-height:0}
+.mb-shot{flex:none;width:88px;display:flex;align-items:center;justify-content:center;align-self:center}
+.mb-board{position:relative;width:84px;height:64px;border:1px solid var(--line);border-radius:5px;background:linear-gradient(145deg,rgba(43,76,255,.2),rgba(123,63,242,.1));box-shadow:0 4px 10px var(--shadow),inset 0 0 0 1px rgba(255,255,255,.25)}
+.mb-board:before{content:"";position:absolute;inset:5px 6px;border:1px dashed rgba(43,76,255,.4);border-radius:3px}
+.mb-socket{position:absolute;z-index:1;top:12px;left:16px;width:24px;height:24px;border:2px solid var(--acc);border-radius:3px;background:var(--panel);box-shadow:0 0 0 2px rgba(43,76,255,.15)}
+.mb-ram{position:absolute;z-index:1;top:13px;right:7px;width:5px;height:30px;border-radius:2px;background:repeating-linear-gradient(0deg,var(--acc2) 0 3px,transparent 3px 7px);opacity:.85}
+.mb-ram+.mb-ram{right:15px;opacity:.45}
+.mb-chip{position:absolute;z-index:1;bottom:11px;left:17px;width:20px;height:12px;border:1px solid var(--line);border-radius:2px;background:var(--soft)}
+.mb-mark{position:absolute;z-index:1;bottom:7px;right:8px;font:700 7px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.04em}
+.card-mb .mb-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.mb-title{margin:0;font:700 13px/1.3 Onest,sans-serif;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mb-detail{font:600 11px/1.3 "JetBrains Mono",monospace;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}
+.card-mb .pr{margin:0;font:800 16px "Bricolage Grotesque",sans-serif;color:var(--acc)}
+.cards.cards-tech{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+.card-tech{flex-direction:row;align-items:center;gap:12px;padding:10px 12px;min-height:0}
+.tech-shot{flex:none;width:74px;height:56px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:linear-gradient(145deg,rgba(43,76,255,.18),rgba(123,63,242,.1));box-shadow:0 4px 10px var(--shadow),inset 0 0 0 1px rgba(255,255,255,.25)}
+.tech-shot span{font:800 11px "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.08em}
+.card-tech .tech-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.tech-title{margin:0;font:700 13px/1.3 Onest,sans-serif;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tech-detail{font:600 11px/1.3 "JetBrains Mono",monospace;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}
+.card-tech .pr{margin:0;font:800 16px "Bricolage Grotesque",sans-serif;color:var(--acc)}
 .stageFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .stageFoot button:disabled{opacity:.35;cursor:default}
 .hintline{font-size:12px;color:var(--mute)}
@@ -282,10 +304,10 @@ td button{padding:3px 8px;font-size:11px}
       <div><b>AIO → RAM</b><span>AIO dagi <code>ram_type</code> (DDR3 / DDR4 / DDR5) faqat shu turdagi xotirani qoldiradi.</span></div>
       <div><b>AIO → SSD</b><span><code>m2_slots &gt; 0</code> bo'lsa NVMe ham, bo'lmasa faqat SATA SSD tanlanadi.</span></div>
       <div><b>CPU → MB</b><span>Protsessor soketi plata soketiga teng bo'lishi shart.</span></div>
-      <div><b>MB → RAM</b><span>Plataning <code>ram_type</code> qiymati RAM turiga mos bo'lishi kerak.</span></div>
+      <div><b>MB → RAM</b><span>RAM turi, modullar soni (ram_slots) va hajmi (max_ram_gb) plataga mos bo'lishi kerak.</span></div>
       <div><b>MB → SSD</b><span><code>m2_slots = 0</code> bo'lgan platada NVMe drayvi ishlamaydi.</span></div>
       <div><b>CPU + GPU → PSU</b><span>Quvvat bloki hisoblangan umumiy quvvatdan kuchli bo'lishi kerak.</span></div>
-      <div><b>MB + GPU + COOLER → CASE</b><span>Form-faktor, GPU uzunligi va sovutgich balandligi korpusga mos bo'lishi shart.</span></div>
+      <div><b>MB + GPU + COOLER → CASE</b><span>Form-faktor, GPU uzunligi, sovutgich balandligi va suvli sovutgich radiator o'lchami korpusga mos bo'lishi shart.</span></div>
       <div><b>MONITOR → GPU</b><span>Monitorlar alohida katalogda; yig'maga qo'shganda GPU chiqishi va o'lchami hisobga olinadi.</span></div>
       <div><b>PRINTER → savat</b><span>Printer ulanishi (USB / WiFi) va qog'oz o'lchami katalogda ko'rsatiladi; sotuvchi uni klient buyurtmasiga qo'shadi.</span></div>
     </div>
@@ -339,7 +361,7 @@ const ramInfo=r=>{const per=r.modules===2&&r.capacity_gb?r.capacity_gb/2:r.capac
 const ssdForm=f=>f==='External'?'Tashqi':(f==='2.5"'?'2.5&quot;':(f||'—'));
 const ssdCap=g=>g?(g>=1000&&g%1000===0?(g/1000)+'TB':g+'GB'):'SSD';
 const ssdInfo=x=>[x.speed_mbs?(x.speed_mbs+'MB/s'):'',x.pcie_gen].filter(Boolean).join(' · ');
-function needWatt(){const c=get('cpu'),g=get('gpu');return(c||g)?Math.round((cpuW(c)+(g?g.watt:0)+75)*1.3/50)*50:0;}
+function needWatt(){const c=get('cpu'),g=get('gpu');if(!c&&!g)return 0;const calc=Math.round((cpuW(c)+(g?g.watt||0:0)+75)*1.3/50)*50;return Math.max(calc,g?g.recommended_psu_w||0:0);}
 function allowed(k){
   let l=(DATA[k]||[]).slice();const c=get('cpu'),m=get('mb'),g=get('gpu'),co=get('cool'),cs=get('case');
   if(MODE==='aio'){
@@ -353,8 +375,13 @@ function allowed(k){
     return l;
   }
   if(k==='mb'&&c)l=l.filter(x=>x.socket===c.socket);
-  if(k==='ram'&&m)l=l.filter(x=>x.ram_type===m.ram_type);
-  if(k==='cool'&&c)l=l.filter(x=>arr(x.sockets).includes(c.socket)&&x.cooling_watt>=cpuW(c));
+  if(k==='ram'&&m)l=l.filter(x=>x.ram_type===m.ram_type&&
+    (!m.ram_slots||(x.modules||1)<=m.ram_slots)&&
+    (!m.max_ram_gb||(x.capacity_gb||0)<=m.max_ram_gb));
+  if(k==='cool'&&c){
+    l=l.filter(x=>arr(x.sockets).includes(c.socket)&&x.cooling_watt>=cpuW(c));
+    if(cs&&cs.max_radiator_mm)l=l.filter(x=>x.cooler_type!=='Liquid'||(x.radiator_mm||0)<=cs.max_radiator_mm);
+  }
   if(k==='gpu'&&cs&&cs.max_gpu_length)l=l.filter(x=>!x.length_mm||x.length_mm<=cs.max_gpu_length);
   if(k==='case'){
     if(m)l=l.filter(x=>arr(x.form_factors).includes(m.form_factor));
@@ -377,8 +404,8 @@ function filterNote(k){
     return 'Barcha mos variantlar ko‘rsatiladi.';
   }
   if(k==='mb'&&c)return 'Faqat '+c.socket+' soket — boshqa platalar yashirildi.';
-  if(k==='ram'&&m)return 'Faqat '+m.ram_type+' — plata boshqa xotirani qabul qilmaydi.';
-  if(k==='cool'&&c)return c.socket+' va kamida '+cpuW(c)+' W sovutish talab qilinadi.';
+  if(k==='ram'&&m)return 'Faqat '+m.ram_type+(m.ram_slots?(', '+m.ram_slots+' slot'):'')+(m.max_ram_gb?(', maks. '+m.max_ram_gb+' GB'):'')+' — plata boshqa xotirani qabul qilmaydi.';
+  if(k==='cool'&&c)return c.socket+' va kamida '+cpuW(c)+' W sovutish talab qilinadi.'+(cs&&cs.max_radiator_mm?' Suvli sovutgich radiator: ≤'+cs.max_radiator_mm+' mm.':'');
   if(k==='gpu'&&cs&&cs.max_gpu_length)return 'Korpus cheklovi: '+cs.max_gpu_length+' mm dan qisqa kartalar.';
   if(k==='case'&&m)return 'Faqat '+m.form_factor+' platalar uchun mos korpuslar.';
   if(k==='psu'&&n)return 'Kamida '+n+' W quvvat talab qilinadi.';
@@ -404,10 +431,39 @@ function specs(k,x){
   if(k==='ram')return [x.ram_type,x.capacity_gb?(x.capacity_gb+'GB'):null,x.speed_mhz?(x.speed_mhz+'MHz'):null,
     x.modules===2?((x.capacity_gb/x.modules)+'x'+x.modules+'GB'):null,x.form_factor,
     x.cl?('CL'+x.cl):null,x.radiator?'Radiator':null,x.long_dimm?'LongDIMM':null,x.rgb?'RGB':null,x.note].filter(Boolean).join(' · ');
-  const f={mb:['socket','ram_type','form_factor'],
-   cool:['cooler_type','cooling_watt','height_mm'],gpu:['chipset','vram_gb','length_mm'],ssd:['interface','capacity_gb','form_factor','speed_mbs','pcie_gen','model'],
-   hdd:['form_factor','capacity_gb','rpm'],psu:['watt','efficiency'],case:['case_type','form_factors'],
-   mon:['panel','size_inch','refresh_hz'],head:['connection','surround']};
+  if(k==='mb')return [x.chipset,x.socket,
+    x.ram_type?(x.ram_type+(x.ram_slots?' '+x.ram_slots+' slot':'')):null,
+    x.max_ram_gb?('maks '+x.max_ram_gb+'GB'):null,
+    x.max_ram_mhz?(x.max_ram_mhz+'MHz'):null,x.form_factor,
+    x.m2_slots?('M.2 x'+x.m2_slots):'M.2 yo‘q',
+    x.sata_ports?('SATA x'+x.sata_ports):null,x.pcie_gen,
+    x.wifi?'WiFi':null,x.bluetooth?'BT':null,x.rgb?'RGB':null].filter(Boolean).join(' · ');
+  if(k==='cool')return [x.cooler_type==='Liquid'?'Liquid':x.cooler_type,x.cooling_watt?(x.cooling_watt+'W'):null,
+    x.radiator_mm?(x.radiator_mm+'mm radiator'):null,x.height_mm?(x.height_mm+'mm'):null,
+    x.fan_mm?(x.fan_mm+'mm fan'):null,x.noise_db?(x.noise_db+'dB'):null,
+    arr(x.sockets).join('/'),x.rgb?'RGB':null].filter(Boolean).join(' · ');
+  if(k==='gpu')return [x.chipset,x.vram_gb?(x.vram_gb+'GB '+(x.vram_type||'VRAM')):null,
+    x.memory_bus?(x.memory_bus+' bit'):null,x.pcie_gen,x.watt?(x.watt+'W'):null,
+    x.recommended_psu_w?('PSU '+x.recommended_psu_w+'W'):null,x.length_mm?(x.length_mm+'mm'):null,
+    x.width_slots?(x.width_slots+' slot'):null,x.rgb?'RGB':null].filter(Boolean).join(' · ');
+  if(k==='hdd')return [x.form_factor,x.capacity_gb?(x.capacity_gb>=1000&&x.capacity_gb%1000===0?(x.capacity_gb/1000)+'TB':x.capacity_gb+'GB'):null,
+    x.rpm?(x.rpm+' rpm'):null,x.interface,x.cache_mb?(x.cache_mb+'MB cache'):null,
+    x.speed_mbs?(x.speed_mbs+'MB/s'):null].filter(Boolean).join(' · ');
+  if(k==='psu')return [x.watt?(x.watt+'W'):null,x.efficiency,x.modular?'Modular':null,
+    x.form_factor,x.atx_version,x.pcie5?'PCIe 5':null,x.fan_mm?(x.fan_mm+'mm fan'):null,
+    x.connectors_8pin?(x.connectors_8pin+'x 8-pin'):null].filter(Boolean).join(' · ');
+  if(k==='case')return [x.case_type,arr(x.form_factors).join('/'),
+    x.max_gpu_length?('GPU ≤'+x.max_gpu_length+'mm'):null,
+    x.max_cooler_height?('Cooler ≤'+x.max_cooler_height+'mm'):null,
+    x.max_radiator_mm?('Radiator ≤'+x.max_radiator_mm+'mm'):null,
+    x.side_panel,x.color,x.fan_slots?(x.fan_slots+' fan'):null,x.usb_c?'USB-C':null].filter(Boolean).join(' · ');
+  if(k==='mon')return [x.size_inch?(x.size_inch+'"'):null,x.resolution,x.panel,
+    x.refresh_hz?(x.refresh_hz+'Hz'):null,x.response_ms?(x.response_ms+'ms'):null,
+    x.brightness_nits?(x.brightness_nits+'nit'):null,x.curved?'Curved':null,x.hdr?'HDR':null].filter(Boolean).join(' · ');
+  if(k==='head')return [x.headset_type,x.connection,x.surround?'Surround':null,
+    x.mic?'Mic':null,x.battery_hours?(x.battery_hours+' soat'):null,
+    x.noise_cancelling?'ANC':null,x.rgb?'RGB':null].filter(Boolean).join(' · ');
+  const f={ssd:['interface','capacity_gb','form_factor','speed_mbs','pcie_gen','model']};
   return (f[k]||[]).map(a=>x[a]!=null&&x[a]!==''&&x[a]!==false?a+':'+x[a]:'').filter(Boolean).join('  ·  ');
 }
 function issues(){
@@ -421,8 +477,11 @@ function issues(){
   }
   if(c&&m&&c.socket!==m.socket)o.push(['bad','CPU va MB soketlari mos emas.']);
   if(m&&r&&m.ram_type!==r.ram_type)o.push(['bad','RAM turi platformaga mos emas.']);
+  if(m&&r&&m.ram_slots&&(r.modules||1)>m.ram_slots)o.push(['bad','RAM modullari soni plata slotlaridan ko‘p.']);
+  if(m&&r&&m.max_ram_gb&&(r.capacity_gb||0)>m.max_ram_gb)o.push(['bad','RAM hajmi plataning maksimumidan oshdi.']);
   if(c&&co&&(!arr(co.sockets).includes(c.socket)||co.cooling_watt<cpuW(c)))o.push(['bad','Sovutgich yetarli emas.']);
   if(m&&cs&&!arr(cs.form_factors).includes(m.form_factor))o.push(['bad','MB korpusga sig‘maydi.']);
+  if(co&&cs&&co.cooler_type==='Liquid'&&cs.max_radiator_mm&&(co.radiator_mm||0)>cs.max_radiator_mm)o.push(['bad','Sovutgich radiatori korpusga sig‘maydi.']);
   if(g&&cs&&g.length_mm&&cs.max_gpu_length&&g.length_mm>cs.max_gpu_length)o.push(['bad','GPU korpusga sig‘maydi.']);
   if(p&&needWatt()&&p.watt<needWatt())o.push(['bad','PSU quvvati yetarli emas.']);
   return o;
@@ -447,6 +506,8 @@ function renderCards(){
   $('cards').classList.toggle('cards-cpu',r.k==='cpu');
   $('cards').classList.toggle('cards-kbm',r.k==='kbm');
   $('cards').classList.toggle('cards-ram',r.k==='ram');
+  $('cards').classList.toggle('cards-mb',r.k==='mb');
+  $('cards').classList.toggle('cards-tech',['cool','gpu','psu','case','hdd','head'].includes(r.k));
   $('cards').classList.toggle('cards-ssd',r.k==='ssd');
   $('cards').innerHTML=list.length?list.map(x=>{
    if(r.k==='aio'){
@@ -485,6 +546,16 @@ function renderCards(){
        '<div class="ram-info"><div class="ram-title">'+title+'</div>'+
        '<div class="ram-detail" title="'+detail+'">'+detail+'</div><span class="pr">'+money(x.price)+'</span></div></div>';
    }
+   if(r.k==='mb'){
+     const nm=String(x.name||'MB').replace(/"/g,'&quot;'),detail=specs('mb',x);
+     const ff=x.form_factor||'—';
+     const board='<div class="mb-board"><span class="mb-socket"></span><span class="mb-ram"></span><span class="mb-ram"></span><span class="mb-chip"></span><span class="mb-mark">'+ff.replace('Micro-ATX','mATX').replace('Mini-ITX','mITX')+'</span></div>';
+     return '<div class="card card-mb '+(sel.mb===x.id?'sel':'')+'" data-id="'+x.id+'">'+
+       (sel.mb===x.id?'<button class="unsel" data-unsel="1" title="Olib tashlash">×</button>':'')+
+       '<div class="mb-shot" aria-hidden="true">'+board+'</div>'+
+       '<div class="mb-info"><div class="mb-title" title="'+nm+'">'+nm+'</div>'+
+       '<div class="mb-detail" title="'+detail+'">'+detail+'</div><span class="pr">'+money(x.price)+'</span></div></div>';
+   }
    if(r.k==='ssd'){
      const nm=String(x.name||'SSD').replace(/"/g,'&quot;'),detail=ssdInfo(x),cap=ssdCap(x.capacity_gb);
      const icon=x.form_factor==='M.2'
@@ -504,6 +575,15 @@ function renderCards(){
        '<div class="kbm-shot" aria-hidden="true"><div class="kbm-chip">'+icon+'</div><span class="kbm-sub">'+sub+'</span></div>'+
        '<div class="kbm-info"><span class="nm">'+x.name+'</span>'+
        '<span class="sp">'+specs('kbm',x)+'</span><span class="pr">'+money(x.price)+'</span></div></div>';
+   }
+   if(['cool','gpu','psu','case','hdd','head'].includes(r.k)){
+     const label={'cool':'COOL','gpu':'GPU','psu':'PSU','case':'CASE','hdd':'HDD','head':'HEAD'}[r.k];
+     const nm=String(x.name||label).replace(/"/g,'&quot;'),detail=specs(r.k,x);
+     return '<div class="card card-tech '+(sel[r.k]===x.id?'sel':'')+'" data-id="'+x.id+'">'+
+       (sel[r.k]===x.id?'<button class="unsel" data-unsel="1" title="Olib tashlash">×</button>':'')+
+       '<div class="tech-shot tech-'+r.k+'" aria-hidden="true"><span>'+label+'</span></div>'+
+       '<div class="tech-info"><div class="tech-title" title="'+nm+'">'+nm+'</div>'+
+       '<div class="tech-detail" title="'+detail+'">'+detail+'</div><span class="pr">'+money(x.price)+'</span></div></div>';
    }
    return '<div class="card '+(sel[r.k]===x.id?'sel':'')+'" data-id="'+x.id+'">'+
    (sel[r.k]===x.id?'<button class="unsel" data-unsel="1" title="Olib tashlash">×</button>':'')+'<span class="brand">'+(x.brand||'—')+'</span>'+
@@ -561,11 +641,11 @@ function autoBuild(){
   }
   sel={};const c=cheapest('cpu');sel.cpu=c.id;
   const m=cheapest('mb',x=>x.socket===c.socket);sel.mb=m.id;
-  const r=cheapest('ram',x=>x.ram_type===m.ram_type);sel.ram=r.id;
+  const r=cheapest('ram',x=>x.ram_type===m.ram_type&&(!m.max_ram_gb||x.capacity_gb<=m.max_ram_gb)&&(!m.ram_slots||x.modules<=m.ram_slots))||cheapest('ram',x=>x.ram_type===m.ram_type);sel.ram=r?r.id:null;
   const co=cheapest('cool',x=>arr(x.sockets).includes(c.socket)&&x.cooling_watt>=cpuW(c));sel.cool=co.id;
   const g=cheapest('gpu',x=>x.price>0);sel.gpu=g.id;
   const s=cheapest('ssd',x=>m.m2_slots>0||x.interface!=='NVMe');sel.ssd=s.id;
-  const cs=cheapest('case',x=>arr(x.form_factors).includes(m.form_factor)&&(!x.max_gpu_length||!g.length_mm||g.length_mm<=x.max_gpu_length)&&(!x.max_cooler_height||!co.height_mm||co.height_mm<=x.max_cooler_height));sel.case=cs.id;
+  const cs=cheapest('case',x=>arr(x.form_factors).includes(m.form_factor)&&(!x.max_gpu_length||!g.length_mm||g.length_mm<=x.max_gpu_length)&&(!x.max_cooler_height||!co.height_mm||co.height_mm<=x.max_cooler_height)&&(!x.max_radiator_mm||co.cooler_type!=='Liquid'||(co.radiator_mm||0)<=x.max_radiator_mm));sel.case=cs.id;
   sel.psu=cheapest('psu',x=>x.watt>=needWatt()).id;
   sel.mon=cheapest('mon').id;sel.kbm=cheapest('kbm').id;sel.head=cheapest('head').id;
   step=0;refresh();toast('Eng arzon mos yig‘ma tuzildi');

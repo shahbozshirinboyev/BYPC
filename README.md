@@ -69,10 +69,10 @@ Moslik qoidalari kalkulyatorning pastidagi **"Qismlar bog'liqligi"** bo'limida y
 - **AIO → RAM** — AIO ning `ram_type` maydoni (**DDR3 / DDR4 / DDR5**) faqat shu turdagi xotirani qoldiradi;
 - **AIO → SSD** — `m2_slots > 0` bo'lsa NVMe ham, bo'lmasa faqat SATA SSD;
 - **CPU → MB** — soket mos bo'lishi shart;
-- **MB → RAM** — plata `ram_type` ga mos xotira;
+- **MB → RAM** — plata `ram_type` ga mos xotira, modullar soni `ram_slots` dan oshmasligi va hajmi `max_ram_gb` dan kichik bo'lishi kerak;
 - **MB → SSD** — `m2_slots = 0` bo'lsa NVMe ishlamaydi;
-- **CPU + GPU → PSU** — hisoblangan quvvatdan kuchli blok;
-- **MB + GPU + COOLER → CASE** — form-faktor, uzunlik va balandlik.
+- **CPU + GPU → PSU** — hisoblangan quvvatdan kuchli blok (GPU `recommended_psu_w` ham hisobga olinadi);
+- **MB + GPU + COOLER → CASE** — form-faktor, uzunlik, balandlik va suvli sovutgich radiatori (`radiator_mm` ≤ `max_radiator_mm`).
 
 AIO yozuvi admin paneldan kiritilganda **RAM turi** va **M.2 slotlari soni** saqlanadi va tanlov paytida RAM/SSD ro'yxatini filtrlaydi.
 

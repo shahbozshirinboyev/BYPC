@@ -24,9 +24,12 @@
     <option value="">Barchasi</option>
     {% if key == 'mon' %}
       <option value="IPS">IPS</option><option value="VA">VA</option><option value="TN">TN</option><option value="OLED">OLED</option>
+      <option value="1920x1080">Full HD</option><option value="2560x1440">QHD</option><option value="3840x2160">4K</option>
+      <option value="curved">Egri ekran</option><option value="hdr">HDR</option>
     {% else %}
       <option value="Laser">Laser</option><option value="Inkjet">Siyohli</option><option value="LED">LED</option>
       <option value="Wired">Simli</option><option value="Wireless">Simsiz</option>
+      <option value="scan">Skannerli</option><option value="duplex">Duplex</option>
     {% endif %}
   </select>
   <select id="sort" aria-label="Saralash">
@@ -54,8 +57,8 @@ const ITEMS=JSON.parse(document.getElementById('items-data').textContent);
 const MODE='{{ key }}';
 const $=id=>document.getElementById(id);
 function specs(x){
-  if(MODE==='mon')return [x.size_inch?x.size_inch+'"':'',x.panel||'',x.refresh_hz?x.refresh_hz+' Hz':'',x.brand||''].filter(Boolean).join(' · ');
-  return [x.printer_type||'',x.connection==='Wireless'?'WiFi':'USB',x.paper_size||'',x.color_print?'Rangli':'Mono',x.duplex?'Duplex':'',x.speed_ppm?x.speed_ppm+' ppm':''].filter(Boolean).join(' · ');
+  if(MODE==='mon')return [x.size_inch?x.size_inch+'"':'',x.resolution||'',x.panel||'',x.refresh_hz?x.refresh_hz+' Hz':'',x.response_ms?x.response_ms+' ms':'',x.brightness_nits?x.brightness_nits+' nit':'',x.curved?'Curved':'',x.hdr?'HDR':'',x.brand||''].filter(Boolean).join(' · ');
+  return [x.printer_type||'',x.connection==='Wireless'?'WiFi':'USB',x.paper_size||'',x.color_print?'Rangli':'Mono',x.duplex?'Duplex':'',x.speed_ppm?x.speed_ppm+' ppm':'',x.resolution_dpi?x.resolution_dpi+' dpi':'',x.paper_tray_sheets?x.paper_tray_sheets+' varaq':'',x.scan?'Skanner':'',x.adf?'ADF':''].filter(Boolean).join(' · ');
 }
 function render(){
   const q=$('q').value.toLowerCase().trim(), f=$('filter').value, s=$('sort').value;

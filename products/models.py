@@ -44,6 +44,16 @@ CPU_GPU_CHOICES = [
     ("AMD Radeon 780M", "AMD Radeon 780M"),
 ]
 MB_FORM_CHOICES = [("ATX", "ATX"), ("Micro-ATX", "Micro-ATX"), ("Mini-ITX", "Mini-ITX")]
+MB_CHIPSET_CHOICES = [
+    ("", "—"),
+    ("H61", "H61"), ("H81", "H81"), ("H410", "H410"), ("H510", "H510"),
+    ("H610", "H610"), ("B760", "B760"), ("Z790", "Z790"),
+    ("A620", "A620"), ("B550", "B550"), ("B650", "B650"), ("B650E", "B650E"),
+    ("X670", "X670"), ("B840", "B840"), ("B850", "B850"),
+    ("X870", "X870"), ("X870E", "X870E"), ("B860", "B860"), ("Z890", "Z890"),
+]
+MB_RAM_SLOT_CHOICES = [(0, "—"), (2, "2 ta"), (4, "4 ta")]
+MB_SATA_CHOICES = [(0, "—"), (2, "2"), (4, "4")]
 SSD_INTERFACE_CHOICES = [("NVMe", "NVMe"), ("SATA", "SATA")]
 SSD_FORM_CHOICES = [('M.2', 'M.2'), ('2.5"', '2.5"')]
 SSD_PCIE_CHOICES = [("", "—"), ("Gen3", "Gen3"), ("Gen4", "Gen4"), ("Gen5", "Gen5")]
@@ -84,6 +94,27 @@ KBM_SWITCH_CHOICES = [
     ("mechanical", "Mechanical"),
 ]
 KBM_COLOR_CHOICES = [("white", "White"), ("black", "Black"), ("gray", "Gray")]
+COOLER_RADIATOR_CHOICES = [(0, "—"), (120, "120 mm"), (240, "240 mm"),
+                            (280, "280 mm"), (360, "360 mm")]
+COOLER_FAN_CHOICES = [(0, "—"), (80, "80 mm"), (92, "92 mm"),
+                      (120, "120 mm"), (140, "140 mm")]
+GPU_VRAM_TYPE_CHOICES = [("", "—"), ("GDDR5", "GDDR5"), ("GDDR6", "GDDR6"),
+                         ("GDDR6X", "GDDR6X"), ("HBM", "HBM")]
+GPU_BUS_CHOICES = [(0, "—"), (64, "64 bit"), (128, "128 bit"), (192, "192 bit"),
+                   (256, "256 bit"), (320, "320 bit"), (384, "384 bit")]
+GPU_WIDTH_CHOICES = [(0, "—"), (1, "1 slot"), (2, "2 slot"), (3, "3 slot")]
+HDD_INTERFACE_CHOICES = [("", "—"), ("SATA", "SATA III"), ("SAS", "SAS"), ("USB", "USB")]
+PSU_FORM_CHOICES = [("", "—"), ("ATX", "ATX"), ("SFX", "SFX"), ("SFX-L", "SFX-L")]
+PSU_VERSION_CHOICES = [("", "—"), ("ATX 2.4", "ATX 2.4"), ("ATX 3.0", "ATX 3.0"),
+                       ("ATX 3.1", "ATX 3.1")]
+CASE_PANEL_CHOICES = [("", "—"), ("Glass", "Shisha"), ("Mesh", "Mesh"), ("Solid", "Metall")]
+CASE_COLOR_CHOICES = [("", "—"), ("black", "Black"), ("white", "White")]
+MONITOR_RESOLUTION_CHOICES = [
+    ("", "—"), ("1366x768", "HD (1366x768)"), ("1920x1080", "Full HD (1920x1080)"),
+    ("2560x1440", "QHD (2560x1440)"), ("3840x2160", "4K UHD (3840x2160)"),
+]
+HEADSET_TYPE_CHOICES = [("", "—"), ("Over-ear", "Over-ear"), ("On-ear", "On-ear"),
+                        ("In-ear", "In-ear")]
 PRINTER_TYPE_CHOICES = [("Laser", "Laser"), ("Inkjet", "Siyohli"), ("LED", "LED")]
 PAPER_SIZE_CHOICES = [("A4", "A4"), ("A3", "A3"), ("A4+A3", "A4 + A3")]
 
@@ -125,14 +156,27 @@ class CPU(Component):
 
 
 class Motherboard(Component):
+    chipset = models.CharField("Chipset", max_length=10, choices=MB_CHIPSET_CHOICES,
+                               blank=True, default="")
     socket = models.CharField("Soket", max_length=20, choices=SOCKET_CHOICES, blank=True)
     ram_type = models.CharField("RAM turi", max_length=10, choices=RAM_CHOICES, blank=True)
+    ram_slots = models.PositiveSmallIntegerField("RAM slotlari",
+                                                 choices=MB_RAM_SLOT_CHOICES, default=2)
+    max_ram_gb = models.PositiveIntegerField("Maks. RAM (GB)", default=64)
+    max_ram_mhz = models.PositiveIntegerField("Maks. RAM tezligi (MHz)", default=0)
     form_factor = models.CharField("Form-faktor", max_length=20, choices=MB_FORM_CHOICES, blank=True)
     m2_slots = models.PositiveIntegerField("M.2 slotlari", default=1)
+    sata_ports = models.PositiveSmallIntegerField("SATA portlari",
+                                                  choices=MB_SATA_CHOICES, default=4)
+    pcie_gen = models.CharField("PCIe avlodi", max_length=5, choices=SSD_PCIE_CHOICES,
+                                blank=True, default="")
+    wifi = models.BooleanField("WiFi", default=False)
+    bluetooth = models.BooleanField("Bluetooth", default=False)
+    rgb = models.BooleanField("RGB", default=False)
 
     class Meta(Component.Meta):
-        verbose_name = "MB"
-        verbose_name_plural = "MB"
+        verbose_name = "MBs"
+        verbose_name_plural = "MBs"
         db_table = "builder_motherboard"
 
 
@@ -168,14 +212,17 @@ class RAM(Component):
         return " ".join(p for p in parts if p).strip()[:200] or "RAM"
 
     def save(self, *args, **kwargs):
-        self.name = self.build_name()
+        # Model nomi qo'lda o'zgartiriladi; faqat bo'sh bo'lsa xususiyatlardan yig'iladi.
+        auto_named = not (self.name or "").strip()
+        if auto_named:
+            self.name = self.build_name()
         update_fields = kwargs.get("update_fields")
-        if update_fields is not None:
+        if update_fields is not None and auto_named:
             kwargs["update_fields"] = list(set(update_fields) | {"name"})
         super().save(*args, **kwargs)
 
     class Meta(Component.Meta):
-        verbose_name = "RAM"
+        verbose_name = "RAMs"
         verbose_name_plural = "RAMs"
         db_table = "builder_ram"
 
@@ -186,10 +233,16 @@ class Cooler(Component):
                                help_text="Vergul bilan: LGA1700,AM4,AM5", default="")
     cooling_watt = models.PositiveIntegerField("Sovutish quvvati (W)", default=0)
     height_mm = models.PositiveIntegerField("Balandligi (mm)", default=0)
+    radiator_mm = models.PositiveSmallIntegerField("Radiator o'lchami",
+                                                   choices=COOLER_RADIATOR_CHOICES, default=0)
+    fan_mm = models.PositiveSmallIntegerField("Ventilyator o'lchami",
+                                              choices=COOLER_FAN_CHOICES, default=0)
+    noise_db = models.PositiveSmallIntegerField("Shovqin (dB)", default=0)
+    rgb = models.BooleanField("RGB", default=False)
 
     class Meta(Component.Meta):
-        verbose_name = "COOLER"
-        verbose_name_plural = "COOLER"
+        verbose_name = "COOLERs"
+        verbose_name_plural = "COOLERs"
         db_table = "builder_cooler"
 
 
@@ -236,9 +289,12 @@ class AIO(Component):
         return " ".join(p for p in parts if p).strip()[:200] or "AIO"
 
     def save(self, *args, **kwargs):
-        self.name = self.build_name()
+        # Model nomi qo'lda o'zgartiriladi; faqat bo'sh bo'lsa xususiyatlardan yig'iladi.
+        auto_named = not (self.name or "").strip()
+        if auto_named:
+            self.name = self.build_name()
         update_fields = kwargs.get("update_fields")
-        if update_fields is not None:
+        if update_fields is not None and auto_named:
             kwargs["update_fields"] = list(set(update_fields) | {"name"})
         super().save(*args, **kwargs)
 
@@ -251,12 +307,22 @@ class AIO(Component):
 class GPU(Component):
     chipset = models.CharField("Chipset", max_length=20, default="NVIDIA")
     vram_gb = models.PositiveIntegerField("Videoxotira (GB)", default=0)
+    vram_type = models.CharField("VRAM turi", max_length=10,
+                                 choices=GPU_VRAM_TYPE_CHOICES, blank=True, default="")
+    memory_bus = models.PositiveSmallIntegerField("Xotira shini",
+                                                  choices=GPU_BUS_CHOICES, default=0)
+    pcie_gen = models.CharField("PCIe avlodi", max_length=5, choices=SSD_PCIE_CHOICES,
+                                blank=True, default="")
     watt = models.PositiveIntegerField("Quvvat (W)", default=0)
+    recommended_psu_w = models.PositiveIntegerField("Tavsiya etilgan PSU (W)", default=0)
     length_mm = models.PositiveIntegerField("Uzunligi (mm)", default=0)
+    width_slots = models.PositiveSmallIntegerField("Qalinligi (slot)",
+                                                   choices=GPU_WIDTH_CHOICES, default=0)
+    rgb = models.BooleanField("RGB", default=False)
 
     class Meta(Component.Meta):
-        verbose_name = "GPU"
-        verbose_name_plural = "GPU"
+        verbose_name = "GPUs"
+        verbose_name_plural = "GPUs"
         db_table = "builder_gpu"
 
 
@@ -286,14 +352,17 @@ class SSD(Component):
         return " ".join(p for p in parts if p).strip()[:200] or "SSD"
 
     def save(self, *args, **kwargs):
-        self.name = self.build_name()
+        # Model nomi qo'lda o'zgartiriladi; faqat bo'sh bo'lsa xususiyatlardan yig'iladi.
+        auto_named = not (self.name or "").strip()
+        if auto_named:
+            self.name = self.build_name()
         update_fields = kwargs.get("update_fields")
-        if update_fields is not None:
+        if update_fields is not None and auto_named:
             kwargs["update_fields"] = list(set(update_fields) | {"name"})
         super().save(*args, **kwargs)
 
     class Meta(Component.Meta):
-        verbose_name = "SSD"
+        verbose_name = "SSDs"
         verbose_name_plural = "SSDs"
         db_table = "builder_ssd"
 
@@ -302,10 +371,14 @@ class HDD(Component):
     form_factor = models.CharField("Form-faktor", max_length=10, choices=HDD_FORM_CHOICES, default='3.5"')
     capacity_gb = models.PositiveIntegerField("Hajmi (GB)", default=0)
     rpm = models.PositiveIntegerField("Aylanish tezligi (rpm)", default=0)
+    interface = models.CharField("Interfeys", max_length=10,
+                                 choices=HDD_INTERFACE_CHOICES, blank=True, default="")
+    cache_mb = models.PositiveIntegerField("Kesh (MB)", default=0)
+    speed_mbs = models.PositiveIntegerField("Tezligi (MB/s)", default=0)
 
     class Meta(Component.Meta):
-        verbose_name = "HDD"
-        verbose_name_plural = "HDD"
+        verbose_name = "HDDs"
+        verbose_name_plural = "HDDs"
         db_table = "builder_hdd"
 
 
@@ -313,10 +386,18 @@ class PSU(Component):
     watt = models.PositiveIntegerField("Quvvat (W)", default=0)
     efficiency = models.CharField("Sertifikat", max_length=20, choices=EFFICIENCY_CHOICES, default="None")
     modular = models.BooleanField("Modulli", default=False)
+    form_factor = models.CharField("Form-faktor", max_length=10,
+                                   choices=PSU_FORM_CHOICES, blank=True, default="")
+    atx_version = models.CharField("ATX versiyasi", max_length=10,
+                                   choices=PSU_VERSION_CHOICES, blank=True, default="")
+    pcie5 = models.BooleanField("PCIe 5 (12VHPWR)", default=False)
+    fan_mm = models.PositiveSmallIntegerField("Ventilyator o'lchami",
+                                              choices=COOLER_FAN_CHOICES, default=0)
+    connectors_8pin = models.PositiveSmallIntegerField("8-pin ulagichlar", default=0)
 
     class Meta(Component.Meta):
-        verbose_name = "PSU"
-        verbose_name_plural = "PSU"
+        verbose_name = "PSUs"
+        verbose_name_plural = "PSUs"
         db_table = "builder_psu"
 
 
@@ -326,10 +407,19 @@ class Case(Component):
                                     help_text="Vergul bilan: ATX,Micro-ATX,Mini-ITX", default="ATX")
     max_gpu_length = models.PositiveIntegerField("Maks. GPU uzunligi (mm)", default=0)
     max_cooler_height = models.PositiveIntegerField("Maks. sovutgich balandligi (mm)", default=0)
+    max_radiator_mm = models.PositiveSmallIntegerField("Maks. radiator",
+                                                       choices=COOLER_RADIATOR_CHOICES, default=0)
+    max_psu_length_mm = models.PositiveIntegerField("Maks. PSU uzunligi (mm)", default=0)
+    fan_slots = models.PositiveSmallIntegerField("Ventilyator uyalari", default=0)
+    side_panel = models.CharField("Yon panel", max_length=10,
+                                  choices=CASE_PANEL_CHOICES, blank=True, default="")
+    color = models.CharField("Rangi", max_length=10, choices=CASE_COLOR_CHOICES,
+                             blank=True, default="")
+    usb_c = models.BooleanField("USB-C", default=False)
 
     class Meta(Component.Meta):
-        verbose_name = "CASE"
-        verbose_name_plural = "CASE"
+        verbose_name = "CASEs"
+        verbose_name_plural = "CASEs"
         db_table = "builder_case"
 
 
@@ -337,10 +427,16 @@ class Monitor(Component):
     panel = models.CharField("Matritsa", max_length=10, choices=PANEL_CHOICES, blank=True)
     size_inch = models.PositiveIntegerField("Diagonali (dyuym)", default=0)
     refresh_hz = models.PositiveIntegerField("Yangilanish (Hz)", default=0)
+    resolution = models.CharField("Razmeri", max_length=12,
+                                  choices=MONITOR_RESOLUTION_CHOICES, blank=True, default="")
+    response_ms = models.PositiveSmallIntegerField("Javob vaqti (ms)", default=0)
+    brightness_nits = models.PositiveIntegerField("Yorqinlik (nit)", default=0)
+    curved = models.BooleanField("Egri ekran", default=False)
+    hdr = models.BooleanField("HDR", default=False)
 
     class Meta(Component.Meta):
-        verbose_name = "MONITOR"
-        verbose_name_plural = "MONITOR"
+        verbose_name = "MONITORs"
+        verbose_name_plural = "MONITORs"
         db_table = "builder_monitor"
 
 
@@ -351,10 +447,14 @@ class Printer(Component):
     color_print = models.BooleanField("Rangli chop etish", default=True)
     duplex = models.BooleanField("Ikki tomonlama", default=False)
     speed_ppm = models.PositiveIntegerField("Tezligi (ppm)", default=0)
+    resolution_dpi = models.PositiveIntegerField("Chop etish razmeri (dpi)", default=0)
+    paper_tray_sheets = models.PositiveIntegerField("Qog'oz qutisi (varaq)", default=0)
+    scan = models.BooleanField("Skanner", default=False)
+    adf = models.BooleanField("Avtomatik hujjat beruvchi", default=False)
 
     class Meta(Component.Meta):
-        verbose_name = "PRINTER"
-        verbose_name_plural = "PRINTER"
+        verbose_name = "PRINTERs"
+        verbose_name_plural = "PRINTERs"
         db_table = "builder_printer"
 
 
@@ -383,9 +483,12 @@ class KeyboardMouse(Component):
         return " ".join(out).strip()[:200] or "KB&Ms"
 
     def save(self, *args, **kwargs):
-        self.name = self.build_name()
+        # Model nomi qo'lda o'zgartiriladi; faqat bo'sh bo'lsa xususiyatlardan yig'iladi.
+        auto_named = not (self.name or "").strip()
+        if auto_named:
+            self.name = self.build_name()
         update_fields = kwargs.get("update_fields")
-        if update_fields is not None:
+        if update_fields is not None and auto_named:
             kwargs["update_fields"] = list(set(update_fields) | {"name"})
         super().save(*args, **kwargs)
 
@@ -399,8 +502,14 @@ class Headset(Component):
     """Quloqchin / headset — ixtiyoriy aksessuar."""
     connection = models.CharField("Ulanish", max_length=10, choices=CONNECTION_CHOICES, default="Wired")
     surround = models.BooleanField("Ovoz atrofida (surround)", default=False)
+    headset_type = models.CharField("Turi", max_length=10,
+                                    choices=HEADSET_TYPE_CHOICES, blank=True, default="")
+    mic = models.BooleanField("Mikrofon", default=True)
+    battery_hours = models.PositiveSmallIntegerField("Batareya (soat)", default=0)
+    noise_cancelling = models.BooleanField("Shovqinni bostirish", default=False)
+    rgb = models.BooleanField("RGB", default=False)
 
     class Meta(Component.Meta):
-        verbose_name = "HEADSET"
-        verbose_name_plural = "HEADSET"
+        verbose_name = "HEADSETs"
+        verbose_name_plural = "HEADSETs"
         db_table = "builder_headset"

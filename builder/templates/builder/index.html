@@ -75,6 +75,7 @@ h2{font:800 26px "Bricolage Grotesque",sans-serif;margin:2px 0 3px;letter-spacin
 .card-aio .aio-info,.card-kbm .kbm-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .card-aio .brand,.card-kbm .brand{display:block}
 .card-aio .nm,.card-kbm .nm{margin:0;font:700 13px/1.3 Onest,sans-serif}
+.card-aio .nm .aio-meta{font:600 11px/1.3 "JetBrains Mono",monospace;color:var(--mute)}
 .card-aio .pr,.card-kbm .pr{margin:0;font:800 16px "Bricolage Grotesque",sans-serif;color:var(--acc)}
 .kbm-shot{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .kbm-chip{position:relative;width:84px;height:64px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(150deg,rgba(43,76,255,.16),rgba(123,63,242,.1));display:grid;place-items:center;box-shadow:0 6px 14px var(--shadow),inset 0 0 0 1px rgba(255,255,255,.35);overflow:hidden}
@@ -356,8 +357,16 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 const cpuW=c=>Number(c&&((c.base_power_w||c.watt)||0));
 const cpuCache=c=>{const v=String(c&&c.cache||'').trim();return v?(/\bmb\b/i.test(v)?v:v+'MB'):null;};
 const cpuSpeed=c=>{const v=String(c&&c.memory_speed||'').trim();return v?(/\b(mhz|mt\/s)\b/i.test(v)?v:v+' MHz'):null;};
+const GENERIC_BRANDS=new Set(['','—','-','none','no name','n/a','generic','stock','oem']);
+function pname(x){
+  const name=String(x&&x.name||'').trim(),brand=String(x&&x.brand||'').trim();
+  if(!name)return brand;
+  if(!brand||GENERIC_BRANDS.has(brand.toLowerCase()))return name;
+  if(name.toLowerCase().includes(brand.toLowerCase()))return name;
+  return brand+' '+name;
+}
 const ramTitle=r=>[r.brand,r.capacity_gb?(r.capacity_gb+'GB'):'',r.ram_type,r.speed_mhz?(r.speed_mhz+'MHz'):''].filter(Boolean).join(' ')||String(r.name||'RAM');
-const ramInfo=r=>{const per=r.modules===2&&r.capacity_gb?r.capacity_gb/2:r.capacity_gb;return [per?(per+'x'+(r.modules===2?2:1)+' GB'):'',r.cl?('CL'+r.cl):'',r.form_factor==='SODIMM'?'SODIMM':'',r.radiator?'Radiator':'',r.long_dimm?'LongDIMM':'',r.rgb?'RGB':'',r.note].filter(Boolean).join(' · ');};
+const ramInfo=r=>{const per=r.modules===2&&r.capacity_gb?r.capacity_gb/2:r.capacity_gb;return [per?(per+'x'+(r.modules===2?2:1)+' GB'):'',r.cl?('CL'+r.cl):'',/^so[- ]?dimm$/i.test(r.form_factor||'')?'SO-DIMM':'',r.radiator?'Radiator':'',r.long_dimm?'LongDIMM':'',r.rgb?'RGB':'',r.note].filter(Boolean).join(' · ');};
 const ssdForm=f=>f==='External'?'Tashqi':(f==='2.5"'?'2.5&quot;':(f||'—'));
 const ssdCap=g=>g?(g>=1000&&g%1000===0?(g/1000)+'TB':g+'GB'):'SSD';
 const ssdInfo=x=>[x.speed_mbs?(x.speed_mbs+'MB/s'):'',x.pcie_gen].filter(Boolean).join(' · ');
@@ -488,7 +497,7 @@ function issues(){
 }
 function renderSteps(){
   $('steplist').innerHTML=ROWS.map((r,i)=>(i===8?'<div class="sep">QO’SHIMCHA</div>':'')+'<div class="step '+(i===step?'on':'')+' '+(sel[r.k]!=null?'done':'')+'" data-i="'+i+'">'+
-   '<span class="n">'+(i+1)+'</span><b>'+r.t+'</b><small title="'+(get(r.k)?get(r.k).name:'')+'">'+(get(r.k)?get(r.k).name.slice(0,14):'—')+'</small></div>').join('');
+   '<span class="n">'+(i+1)+'</span><b>'+r.t+'</b><small title="'+(get(r.k)?pname(get(r.k)):'')+'">'+(get(r.k)?pname(get(r.k)).slice(0,14):'—')+'</small></div>').join('');
 }
 function renderCards(){
   if(lastStep!==step){query='';const si=$('search');if(si)si.value='';lastStep=step;}
@@ -512,13 +521,14 @@ function renderCards(){
   $('cards').innerHTML=list.length?list.map(x=>{
    if(r.k==='aio'){
      const size=String(x.screen_size||'—').replace(/"/g,'');
+     const meta=[x.chipset,aioRam(x),(x.screen_type||'flat').toUpperCase()].filter(Boolean);
      const sp=[AIO_SOCKET[x.chipset]||x.chipset||'',aioM2(x)?'M.2 x'+aioM2(x):'M.2 yo‘q',aioHdd(x)?'HDD x'+aioHdd(x):'HDD port yo‘q',x.wifi?'WiFi':'',x.bluetooth?'BT':'',x.webcam?'Webcam':'',x.model_code||''].filter(Boolean).join(' · ');
      return '<div class="card card-aio '+(sel.aio===x.id?'sel':'')+'" data-id="'+x.id+'">'+
        (sel.aio===x.id?'<button class="unsel" data-unsel="1" title="Olib tashlash">×</button>':'')+
        '<div class="aio-shot" aria-hidden="true"><div class="aio-frame"><span class="aio-size">'+size+'<small>"</small></span>'+
        '<span class="aio-res">'+(x.resolution||'')+'</span>'+
        '<span class="aio-panel">'+(x.panel||'IPS')+'</span></div></div>'+
-       '<div class="aio-info"><div class="nm">'+x.name+'</div>'+
+       '<div class="aio-info"><div class="nm">'+pname(x)+(meta.length?' <span class="aio-meta">('+meta.join(', ')+')</span>':'')+'</div>'+
        '<div class="aio-detail" title="'+specs('aio',x)+'">'+sp+'</div><span class="pr">'+(x.price?money(x.price):'Narx yo‘q')+'</span></div></div>';
    }
    if(r.k==='cpu'){
@@ -534,7 +544,7 @@ function renderCards(){
      return '<div class="card card-cpu '+(sel.cpu===x.id?'sel':'')+'" data-id="'+x.id+'">'+
        (sel.cpu===x.id?'<button class="unsel" data-unsel="1" title="Olib tashlash">×</button>':'')+
        '<div class="cpu-shot" aria-hidden="true"><div class="cpu-chip"><span class="cpu-pin1"></span><span class="cpu-mark">'+mark+'</span><span class="cpu-brand-in">'+brand+'</span></div></div>'+
-       '<div class="cpu-info"><div class="cpu-head"><span class="nm">'+x.name+'</span>'+(line?'<span class="cpu-sum">('+line+')</span>':'')+'</div>'+
+       '<div class="cpu-info"><div class="cpu-head"><span class="nm">'+pname(x)+'</span>'+(line?'<span class="cpu-sum">('+line+')</span>':'')+'</div>'+
        '<div class="cpu-detail" title="'+detail+'">'+detail+'</div><span class="pr">'+money(x.price)+'</span></div></div>';
    }
    if(r.k==='ram'){
@@ -547,7 +557,7 @@ function renderCards(){
        '<div class="ram-detail" title="'+detail+'">'+detail+'</div><span class="pr">'+money(x.price)+'</span></div></div>';
    }
    if(r.k==='mb'){
-     const nm=String(x.name||'MB').replace(/"/g,'&quot;'),detail=specs('mb',x);
+     const nm=String(pname(x)||'MB').replace(/"/g,'&quot;'),detail=specs('mb',x);
      const ff=x.form_factor||'—';
      const board='<div class="mb-board"><span class="mb-socket"></span><span class="mb-ram"></span><span class="mb-ram"></span><span class="mb-chip"></span><span class="mb-mark">'+ff.replace('Micro-ATX','mATX').replace('Mini-ITX','mITX')+'</span></div>';
      return '<div class="card card-mb '+(sel.mb===x.id?'sel':'')+'" data-id="'+x.id+'">'+
@@ -557,7 +567,7 @@ function renderCards(){
        '<div class="mb-detail" title="'+detail+'">'+detail+'</div><span class="pr">'+money(x.price)+'</span></div></div>';
    }
    if(r.k==='ssd'){
-     const nm=String(x.name||'SSD').replace(/"/g,'&quot;'),detail=ssdInfo(x),cap=ssdCap(x.capacity_gb);
+     const nm=String(pname(x)||'SSD').replace(/"/g,'&quot;'),detail=ssdInfo(x),cap=ssdCap(x.capacity_gb);
      const icon=x.form_factor==='M.2'
        ? '<div class="ssd-m2"><span class="ssd-notch"></span><span class="ssd-cap">'+cap+'</span><span class="ssd-label">M.2</span></div>'
        : '<div class="ssd-25'+(x.form_factor==='External'?' ssd-ext':'')+'"><span class="ssd-cap">'+cap+'</span><span class="ssd-label">'+ssdForm(x.form_factor)+'</span></div>';
@@ -573,12 +583,12 @@ function renderCards(){
      return '<div class="card card-kbm '+(sel.kbm===x.id?'sel':'')+'" data-id="'+x.id+'">'+
        (sel.kbm===x.id?'<button class="unsel" data-unsel="1" title="Olib tashlash">×</button>':'')+
        '<div class="kbm-shot" aria-hidden="true"><div class="kbm-chip">'+icon+'</div><span class="kbm-sub">'+sub+'</span></div>'+
-       '<div class="kbm-info"><span class="nm">'+x.name+'</span>'+
+       '<div class="kbm-info"><span class="nm">'+pname(x)+'</span>'+
        '<span class="sp">'+specs('kbm',x)+'</span><span class="pr">'+money(x.price)+'</span></div></div>';
    }
    if(['cool','gpu','psu','case','hdd','head'].includes(r.k)){
      const label={'cool':'COOL','gpu':'GPU','psu':'PSU','case':'CASE','hdd':'HDD','head':'HEAD'}[r.k];
-     const nm=String(x.name||label).replace(/"/g,'&quot;'),detail=specs(r.k,x);
+     const nm=String(pname(x)||label).replace(/"/g,'&quot;'),detail=specs(r.k,x);
      return '<div class="card card-tech '+(sel[r.k]===x.id?'sel':'')+'" data-id="'+x.id+'">'+
        (sel[r.k]===x.id?'<button class="unsel" data-unsel="1" title="Olib tashlash">×</button>':'')+
        '<div class="tech-shot tech-'+r.k+'" aria-hidden="true"><span>'+label+'</span></div>'+
@@ -598,7 +608,7 @@ function renderRig(){
   $('slots').innerHTML=shown.map((r,i)=>{const x=get(r.k);
     const firstOptional=!!r.o&&(i===0||!shown[i-1].o);
     return (firstOptional?'<div class="rigsep"></div>':'')+
-    '<div class="slot '+(x?'filled':'')+'" data-k="'+r.k+'"><b>'+r.t+'</b><span>'+(x?x.name:'— tanlanmagan —')+'</span></div>'}).join('');
+    '<div class="slot '+(x?'filled':'')+'" data-k="'+r.k+'"><b>'+r.t+'</b><span>'+(x?pname(x):'— tanlanmagan —')+'</span></div>'}).join('');
 }
 function update(){
   let total=0;
@@ -612,7 +622,7 @@ function update(){
   const bad=issues();
   $('msgs').innerHTML=bad.length?bad.map(m=>'<div class="msg bad">'+m[1]+'</div>').join('')
     :(done===need.length?'<div class="msg good">✓ Hamma qismlar o‘zaro mos</div>':'');
-  $('tbody').innerHTML=ROWS.map(r=>{const x=get(r.k);return '<tr><td><b>'+r.t+'</b></td><td>'+(x?x.name:'<span style="color:var(--mute)">tanlanmagan</span>')+
+  $('tbody').innerHTML=ROWS.map(r=>{const x=get(r.k);return '<tr><td><b>'+r.t+'</b></td><td>'+(x?pname(x):'<span style="color:var(--mute)">tanlanmagan</span>')+
     '</td><td style="color:var(--mute)">'+(x?specs(r.k,x):'—')+'</td><td>'+(x?dollar(x.price):'—')+'</td><td>'+
     (x?'<button data-remove="'+r.k+'">×</button>':'')+'</td></tr>';}).join('');
 }
@@ -716,7 +726,7 @@ if(addBuildBtn)addBuildBtn.onclick=()=>{
 };
 
 document.querySelectorAll('.prof').forEach(b=>b.onclick=()=>profile(b.dataset.p));
-$('copy').onclick=async()=>{let t='BYPC — Mening kompyuterim:\n';ROWS.forEach(r=>{const x=get(r.k);if(x)t+=r.t+': '+x.name+' ('+dollar(x.price)+')\n';});
+$('copy').onclick=async()=>{let t='BYPC — Mening kompyuterim:\n';ROWS.forEach(r=>{const x=get(r.k);if(x)t+=r.t+': '+pname(x)+' ('+dollar(x.price)+')\n';});
  t+='Jami: '+(window._sale?dollar(window._sale):'$0');try{await navigator.clipboard.writeText(t);toast('Nusxalandi');}catch(e){toast('Nusxalab bo‘lmadi');}};
 </script>
 </body>

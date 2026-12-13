@@ -16,7 +16,7 @@ SOCKET_CHOICES = [
     ("AM4", "AM4"), ("AM5", "AM5"),
 ]
 RAM_CHOICES = [("DDR3", "DDR3"), ("DDR4", "DDR4"), ("DDR5", "DDR5")]
-RAM_FORM_CHOICES = [("DIMM", "DIMM"), ("SODIMM", "SODIMM")]
+RAM_FORM_CHOICES = [("DIMM", "DIMM"), ("SO-DIMM", "SO-DIMM")]
 RAM_MODULE_CHOICES = [(1, "1 ta"), (2, "2 ta")]
 CPU_MEMORY_TYPE_CHOICES = [
     ("", "—"),
@@ -119,6 +119,9 @@ PRINTER_TYPE_CHOICES = [("Laser", "Laser"), ("Inkjet", "Siyohli"), ("LED", "LED"
 PAPER_SIZE_CHOICES = [("A4", "A4"), ("A3", "A3"), ("A4+A3", "A4 + A3")]
 
 
+GENERIC_BRANDS = {"", "—", "-", "none", "no name", "n/a", "generic", "stock", "oem"}
+
+
 class Component(models.Model):
     """Barcha qismlar uchun umumiy asos."""
     name = models.CharField("Nomi", max_length=200)
@@ -131,6 +134,22 @@ class Component(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def display_name(self):
+        """Kartochkalar uchun nom: "Brend Model", brend yo'q bo'lsa faqat model.
+
+        Nom allaqachon brendni o'z ichiga olsa, takrorlanmaydi.
+        """
+        name = (self.name or "").strip()
+        brand = (self.brand or "").strip()
+        if not name:
+            return brand
+        if brand.lower() in GENERIC_BRANDS:
+            return name
+        if brand.lower() in name.lower():
+            return name
+        return f"{brand} {name}"
 
 
 class CPU(Component):
@@ -202,7 +221,7 @@ class RAM(Component):
             self.ram_type,
             str(self.speed_mhz) + 'MHz' if self.speed_mhz else "",
             kit,
-            'SODIMM' if self.form_factor == 'SODIMM' else "",
+            'SO-DIMM' if self.form_factor == 'SO-DIMM' else "",
             'CL' + str(self.cl) if self.cl else "",
             'Radiator' if self.radiator else "",
             'LongDIMM' if self.long_dimm else "",
@@ -254,16 +273,16 @@ class AIO(Component):
     screen_type = models.CharField("Ekran turi", max_length=10,
                                    choices=AIO_SCREEN_TYPE_CHOICES, default="flat")
     panel = models.CharField("Matritsa", max_length=5, choices=AIO_PANEL_CHOICES, default="IPS")
-    chipset = models.CharField("Chipset", max_length=10, choices=AIO_CHIPSET_CHOICES, default="H610")
+    chipset = models.CharField("Chipset", max_length=10, choices=AIO_CHIPSET_CHOICES, default="H61")
     webcam = models.BooleanField("Veb-kamera", default=True)
     wifi = models.BooleanField("WiFi", default=True)
-    bluetooth = models.BooleanField("Bluetooth", default=False)
+    bluetooth = models.BooleanField("Bluetooth", default=True)
     m2_nvme = models.BooleanField("M.2 NVMe (eskisa)", default=False)
     m2_slots = models.PositiveIntegerField("NVME M.2 Slot soni",
-                                           choices=AIO_SLOT_CHOICES, default=0)
+                                           choices=AIO_SLOT_CHOICES, default=1)
     hdd_ports = models.PositiveIntegerField("HDD port soni",
                                             choices=AIO_SLOT_CHOICES, default=1)
-    ram_type = models.CharField("RAM turi", max_length=10, choices=RAM_CHOICES, default="DDR4")
+    ram_type = models.CharField("RAM turi", max_length=10, choices=RAM_CHOICES, default="DDR3")
     ddr5 = models.BooleanField("DDR5 (eskisa)", default=False)
     color = models.CharField("Color", max_length=20, choices=AIO_COLOR_CHOICES, default="white")
     model_code = models.CharField("Model kodi", max_length=30, blank=True, default="")

@@ -85,7 +85,7 @@ def _selected_components(data):
         if not obj:
             continue
         price = Decimal(str(obj.price))
-        items.append({"kind": kind, "id": obj.pk, "name": obj.name,
+        items.append({"kind": kind, "id": obj.pk, "name": obj.display_name,
                       "price": float(price)})
         subtotal += price
     return items, subtotal
@@ -312,7 +312,7 @@ def _cart_with_live_prices(cart):
         except (TypeError, ValueError):
             qty = 1
         price = Decimal(str(item.price))
-        result.append({"kind": key, "id": item.id, "name": item.name,
+        result.append({"kind": key, "id": item.id, "name": item.display_name,
                        "price": float(price), "qty": qty,
                        "line_total": float(price * qty),
                        "spec": _cart_line_spec(key, item)})
@@ -417,9 +417,9 @@ def cart_view(request):
             item = model.objects.filter(pk=request.POST.get("id")).first() if model else None
             if item:
                 qty = max(1, min(99, int(request.POST.get("qty", 1) or 1)))
-                cart.append({"kind": kind, "id": item.id, "name": item.name,
+                cart.append({"kind": kind, "id": item.id, "name": item.display_name,
                              "price": float(item.price), "qty": qty})
-                messages.success(request, f"{item.name} savatga qo'shildi.")
+                messages.success(request, f"{item.display_name} savatga qo'shildi.")
         elif action == "add_build":
             try:
                 items = json.loads(request.POST.get("items", "[]"))
@@ -433,7 +433,7 @@ def cart_view(request):
                 if not item:
                     continue
                 qty = max(1, min(99, int((row or {}).get("qty", 1) or 1)))
-                cart.append({"kind": kind, "id": item.id, "name": item.name,
+                cart.append({"kind": kind, "id": item.id, "name": item.display_name,
                              "price": float(item.price), "qty": qty})
                 added += 1
             if added:

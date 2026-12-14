@@ -263,7 +263,7 @@ td button{padding:3px 8px;font-size:11px}
     <main class="stage">
       <div class="stageHead">
         <div><div class="tag" id="steptag">STEP 01 / 12</div><h2 id="steptitle">CPU</h2><p id="stepdesc"></p></div>
-        <div style="display:flex;gap:6px;align-items:center"><button class="sortbtn" id="sortbtn" title="Narx bo'yicha tartibni almashtirish">Narx ↑</button><div class="cnt" id="modecnt" style="color:var(--acc);background:rgba(43,76,255,.09)">{{ mode_label }}</div><div class="cnt" id="stepcnt"></div></div>
+        <div style="display:flex;gap:6px;align-items:center"><button class="sortbtn" id="sortbtn" title="Narx bo'yicha tartibni almashtirish">Narx ↑</button><div class="cnt" id="stepcnt"></div></div>
       </div>
       <div class="searchbar"><input id="search" type="search" placeholder="Bu bosqichdagi qismlar ichida qidirish..." aria-label="Qidirish"></div>
       <div class="cards" id="cards"></div>
@@ -276,7 +276,7 @@ td button{padding:3px 8px;font-size:11px}
     <aside class="right">
       <div class="panel">
         <h3>Yig’ma ko’rinishi</h3>
-        <div class="rig"><div class="rigtitle">BYPC // ASSEMBLY</div><div id="slots"></div></div>
+        <div class="rig"><div class="rigtitle">{{ mode_label|upper }}</div><div id="slots"></div></div>
         <div class="pricerow"><div class="pnum" id="total">$0</div><div class="cur" role="group" aria-label="Valyuta"><button id="usd" class="on">USD</button><button id="uzs">so’m</button></div></div>
         <div class="pbar"><i id="pbarfill"></i></div>
         <div class="mini" id="fit">0 / 8 qism tanlandi</div>

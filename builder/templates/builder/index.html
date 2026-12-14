@@ -186,7 +186,10 @@ h2{font:800 26px "Bricolage Grotesque",sans-serif;margin:2px 0 3px;letter-spacin
 .slot-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .slot-row span{flex:1;min-width:0;opacity:.85;overflow-wrap:anywhere}
 .slot-row em{flex:none;font:700 10px "JetBrains Mono",monospace;font-style:normal;opacity:.95;white-space:nowrap}
-.pnum{font:800 28px "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:8px 0 2px}
+.pricerow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 8px}
+.pnum{font:800 23px "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:0;line-height:1.1}
+.pricerow .cur{margin-bottom:0}
+.pricerow .cur button{padding:5px 10px;font-size:11px}
 .pbar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:6px}
 .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:.25s}
 .mini{font-size:12px;color:var(--mute)}
@@ -196,10 +199,14 @@ h2{font:800 26px "Bricolage Grotesque",sans-serif;margin:2px 0 3px;letter-spacin
 .msg.bad{background:var(--bad-bg);color:var(--bad)}
 .msg.good{background:var(--ok-bg);color:var(--ok)}
 .toolrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:11px;border-top:1px dashed var(--line)}
+.toolright{display:flex;align-items:center;gap:6px;margin-left:auto}
+.toolsep{width:1px;height:22px;background:var(--line);flex:none;margin:0 2px}
+.cartwrap{display:flex;align-items:center;gap:6px}
 .iconrow{display:flex;gap:6px}
-.toolrow .cur{margin-bottom:0;flex:none}
-.iconbtn{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:10px;flex:none}
-.iconbtn svg{width:18px;height:18px;display:block}
+.iconbtn{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;flex:none}
+.iconbtn svg{width:16px;height:16px;display:block}
+.iconbtn.cart{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);box-shadow:0 4px 10px rgba(43,76,255,.25)}
+.iconbtn.cart:hover{color:var(--acc-ink);filter:brightness(1.08);border-color:var(--acc)}
 .iconbtn.small{width:28px;height:28px;border-radius:8px}
 .phead{display:flex;justify-content:space-between;align-items:center}
 .cur{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
@@ -228,8 +235,20 @@ td button{padding:3px 8px;font-size:11px}
 .linkgrid span{font-size:12px;color:var(--mute);line-height:1.4}
 .faq summary{cursor:pointer;font-weight:600;font-size:13px}
 .faq p{margin:6px 0 0;color:var(--mute);font-size:13px}
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--ink);color:var(--on-ink);padding:11px 18px;border-radius:9px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:9}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;top:84px;left:22px;display:flex;align-items:center;gap:10px;padding:11px 16px 11px 11px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);box-shadow:0 14px 34px rgba(10,20,40,.22),0 2px 6px rgba(10,20,40,.08);font:600 13px/1.35 Onest,sans-serif;max-width:min(380px,calc(100vw - 44px));opacity:0;transform:translateY(-14px) translateX(-8px) scale(.97);transform-origin:top left;pointer-events:none;transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.3,1.1);z-index:100}
+.toast.show{opacity:1;transform:none}
+.toast .ticon{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;background:rgba(43,76,255,.12);color:var(--acc)}
+.toast .ticon svg{width:16px;height:16px;display:block}
+.toast .tmsg{min-width:0;overflow-wrap:anywhere}
+.toast[data-type="success"] .ticon{background:var(--ok-bg);color:var(--ok)}
+.toast[data-type="error"] .ticon{background:var(--bad-bg);color:var(--bad)}
+.toast[data-type="warning"] .ticon{background:rgba(245,158,11,.15);color:#b45309}
+[data-theme="dark"] .toast{background:#fff;border-color:#fff;color:#10202e;box-shadow:0 14px 34px rgba(0,0,0,.45),0 2px 10px rgba(0,0,0,.28)}
+[data-theme="dark"] .toast .ticon{background:#eef3fb;color:#2b4cff}
+[data-theme="dark"] .toast[data-type="success"] .ticon{background:#e7f7f0;color:#0f8a5f}
+[data-theme="dark"] .toast[data-type="error"] .ticon{background:#fff1e8;color:#c2410c}
+[data-theme="dark"] .toast[data-type="warning"] .ticon{background:#fef3c7;color:#b45309}
+@media(max-width:600px){.toast{left:12px;right:12px;top:76px;max-width:none;transform:translateY(-14px) scale(.97)}.toast.show{transform:none}}
 </style>
 </head>
 <body class="{% if mode == 'aio' %}mode-aio{% endif %}">
@@ -261,20 +280,34 @@ td button{padding:3px 8px;font-size:11px}
       <div class="panel">
         <h3>Yig’ma ko’rinishi</h3>
         <div class="rig"><div class="rigtitle">BYPC // ASSEMBLY</div><div id="slots"></div></div>
-        <div class="pnum" id="total">$0</div>
+        <div class="pricerow"><div class="pnum" id="total">$0</div><div class="cur" role="group" aria-label="Valyuta"><button id="usd" class="on">USD</button><button id="uzs">so’m</button></div></div>
         <div class="pbar"><i id="pbarfill"></i></div>
         <div class="mini" id="fit">0 / 8 qism tanlandi</div>
         <div class="mini" id="power" style="margin-top:6px"></div>
-        <div class="toolrow"><div class="cur"><button id="usd" class="on">USD</button><button id="uzs">so’m</button></div><div class="iconrow"><button class="iconbtn" id="save" title="Saqlash" aria-label="Saqlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12l2 2v14H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></button><button class="iconbtn" id="share" title="Ulashish" aria-label="Ulashish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4M8.7 13.4l6.6 4"/></svg></button><button class="iconbtn" id="copy" title="Ro’yxatni nusxalash" aria-label="Ro’yxatni nusxalash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button class="iconbtn" id="reset" title="Tozalash" aria-label="Tozalash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10"/><path d="M8 13h8l2 7H6z"/><path d="M9 16v4M12 16v4M15 16v4"/></svg></button></div></div>
-        {% if role == 'seller' or role == 'admin' %}<button class="main" id="add-build-cart" style="width:100%;margin-top:10px">Savatga qo'shish</button>
-        <form id="build-cart-form" method="post" action="{% url 'cart' %}" hidden>{% csrf_token %}<input type="hidden" name="action" value="add_build"><input type="hidden" name="items" id="build-cart-items"></form>{% endif %}
+        <div class="toolrow">
+          <button class="iconbtn" id="reset" title="Tozalash" aria-label="Tozalash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10"/><path d="M8 13h8l2 7H6z"/><path d="M9 16v4M12 16v4M15 16v4"/></svg></button>
+          <div class="toolright">
+            <div class="iconrow" id="build-actions" hidden>
+              <button class="iconbtn" id="save" title="Saqlash" aria-label="Saqlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12l2 2v14H5z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></button>
+              <button class="iconbtn" id="share" title="Ulashish" aria-label="Ulashish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4M8.7 13.4l6.6 4"/></svg></button>
+              <button class="iconbtn" id="copy" title="Ro’yxatni nusxalash" aria-label="Ro’yxatni nusxalash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            </div>
+            {% if role == 'seller' or role == 'admin' %}
+            <div class="cartwrap" id="cart-wrap" hidden>
+              <span class="toolsep" aria-hidden="true"></span>
+              <button class="iconbtn cart" id="add-build-cart" title="Savatga qo'shish" aria-label="Savatga qo'shish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11.2l2-8H6"/></svg></button>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% if role == 'seller' or role == 'admin' %}<form id="build-cart-form" method="post" action="{% url 'cart' %}" hidden>{% csrf_token %}<input type="hidden" name="action" value="add_build"><input type="hidden" name="items" id="build-cart-items"></form>{% endif %}
         <div id="msgs"></div>
       </div>
         <section class="panel recommend" id="recommend">
           <div class="phead"><h3>Tavsiya qilinadigan yig‘malar</h3><span class="mini">Maqsad bo‘yicha tayyor variantlar</span></div>
           <div class="profrow">
-            <button class="prof" data-p="office">Ofis</button>
-            <button class="prof" data-p="gaming">O‘yin</button>
+            <button class="prof" data-p="office">Arzon</button>
+            <button class="prof" data-p="gaming">Optimal</button>
             <button class="prof" data-p="power">Kuchli</button>
           </div>
         </section>
@@ -314,7 +347,7 @@ td button{padding:3px 8px;font-size:11px}
     </div>
   </details>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 {{ catalog|json_script:"catalog-data" }}
 <script>
@@ -353,7 +386,21 @@ const get=k=>{const id=sel[k];return id==null?null:(DATA[k]||[]).find(x=>x.id===
 const arr=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
 const money=u=>cur==='$'||cur==='USD'?'$'+Math.round(u).toLocaleString('en-US'):(Math.round(u*RATE/1000)*1000).toLocaleString('ru-RU')+' so‘m';
 const dollar=u=>'$'+Math.round(u).toLocaleString('en-US');
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2000);}
+const TOAST_ICONS={
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+ success:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
+ error:'<circle cx="12" cy="12" r="9"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/>',
+ warning:'<path d="M12 3.8l8 13.8H4z"/><path d="M12 9.2v3.8"/><path d="M12 15.8h.01"/>'
+};
+function toast(t,type){
+  const e=$('toast'),kind=type||'info';
+  e.dataset.type=kind;
+  e.innerHTML='<span class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(TOAST_ICONS[kind]||TOAST_ICONS.info)+'</svg></span><span class="tmsg"></span>';
+  e.querySelector('.tmsg').textContent=t;
+  e.classList.add('show');
+  clearTimeout(e._t);
+  e._t=setTimeout(()=>e.classList.remove('show'),2600);
+}
 const cpuW=c=>Number(c&&((c.base_power_w||c.watt)||0));
 const cpuCache=c=>{const v=String(c&&c.cache||'').trim();return v?(/\bmb\b/i.test(v)?v:v+'MB'):null;};
 const cpuSpeed=c=>{const v=String(c&&c.memory_speed||'').trim();return v?(/\b(mhz|mt\/s)\b/i.test(v)?v:v+' MHz'):null;};
@@ -479,6 +526,7 @@ function specs(k,x){
       x.memory_types||null,cpuSpeed(x),
       x.gpu_name||null].filter(Boolean).join(' · ');
   }
+  if(k==='ssd')return [ssdForm(x.form_factor),ssdInfo(x)].filter(Boolean).join(' · ');
   if(k==='kbm'){
     const l={none:'None',single:'Single Color',white:'White',rgb:'RGB'}[x.lighting]||x.lighting||'';
     const s={membrane:'Membrane',scissor:'Scissor','semi-mechanical':'Semi-mechanical',mechanical:'Mechanical'}[x.switch_type]||x.switch_type||'';
@@ -520,8 +568,7 @@ function specs(k,x){
   if(k==='head')return [x.headset_type,x.connection,x.surround?'Surround':null,
     x.mic?'Mic':null,x.battery_hours?(x.battery_hours+' soat'):null,
     x.noise_cancelling?'ANC':null,x.rgb?'RGB':null].filter(Boolean).join(' · ');
-  const f={ssd:['interface','capacity_gb','form_factor','speed_mbs','pcie_gen','model']};
-  return (f[k]||[]).map(a=>x[a]!=null&&x[a]!==''&&x[a]!==false?a+':'+x[a]:'').filter(Boolean).join('  ·  ');
+  return '';
 }
 function issues(){
   const c=get('cpu'),m=get('mb'),r=get('ram'),co=get('cool'),g=get('gpu'),s=get('ssd'),p=get('psu'),cs=get('case'),o=[];
@@ -678,9 +725,11 @@ function update(){
   $('pbarfill').style.width=(100*done/need.length)+'%';
   $('fit').textContent=done+' / '+need.length+' majburiy qism tanlandi';
   const bad=issues();
-  $('msgs').innerHTML=bad.length?bad.map(m=>'<div class="msg bad">'+m[1]+'</div>').join('')
-    :(done===need.length?'<div class="msg good">✓ Hamma qismlar o‘zaro mos</div>':'');
-  $('tbody').innerHTML=ROWS.map(r=>{const x=get(r.k);return '<tr><td><b>'+r.t+'</b></td><td>'+(x?pname(x):'<span style="color:var(--mute)">tanlanmagan</span>')+
+  const complete=done===need.length&&!bad.length;
+  const cw=$('cart-wrap');if(cw)cw.hidden=!complete;
+  const acts=$('build-actions');if(acts)acts.hidden=!complete;
+  $('msgs').innerHTML=bad.length?bad.map(m=>'<div class="msg bad">'+m[1]+'</div>').join(''):'';
+  $('tbody').innerHTML=ROWS.map(r=>{const x=get(r.k);return '<tr><td><b>'+r.t+'</b></td><td>'+(x?cardTitle(r.k,x):'<span style="color:var(--mute)">tanlanmagan</span>')+
     '</td><td style="color:var(--mute)">'+(x?specs(r.k,x):'—')+'</td><td>'+(x?dollar(x.price):'—')+'</td><td>'+
     (x?'<button data-remove="'+r.k+'">×</button>':'')+'</td></tr>';}).join('');
 }
@@ -688,7 +737,7 @@ function refresh(){
   ROWS.forEach(r=>{const ok=allowed(r.k);if(sel[r.k]!=null&&!ok.some(x=>x.id===sel[r.k]))sel[r.k]=null;});
   renderSteps();renderCards();renderRig();update();
 }
-function choose(id){if(!id)return;const r=ROWS[step],v=+id;if(sel[r.k]===v){sel[r.k]=null;refresh();toast(r.t+' tanlovi olib tashlandi');return;}sel[r.k]=v;toast(r.t+' tanlandi');if(step<ROWS.length-1)step++;refresh();}
+function choose(id){if(!id)return;const r=ROWS[step],v=+id;if(sel[r.k]===v){sel[r.k]=null;refresh();toast(r.t+' tanlovi olib tashlandi','info');return;}sel[r.k]=v;toast(r.t+' tanlandi','success');if(step<ROWS.length-1)step++;refresh();}
 function go(i){step=Math.max(0,Math.min(ROWS.length-1,i));refresh();}
 function cheapest(k,pred){return((DATA[k]||[]).filter(pred||(()=>true)).sort((a,b)=>a.price-b.price)[0])||null;}
 function aioBuild(a,tier){
@@ -705,7 +754,7 @@ function autoBuild(){
   if(MODE==='aio'){
     const a=cheapest('aio',x=>x.price>0)||cheapest('aio');if(!a)return;
     sel=aioBuild(a,0);
-    step=0;refresh();toast('Eng arzon AIO yig‘ma tuzildi');return;
+    step=0;refresh();toast('Eng arzon AIO yig‘ma tuzildi','success');return;
   }
   sel={};const c=cheapest('cpu');sel.cpu=c.id;
   const m=cheapest('mb',x=>x.socket===c.socket);sel.mb=m.id;
@@ -716,7 +765,7 @@ function autoBuild(){
   const cs=cheapest('case',x=>arr(x.form_factors).includes(m.form_factor)&&(!x.max_gpu_length||!g.length_mm||g.length_mm<=x.max_gpu_length)&&(!x.max_cooler_height||!co.height_mm||co.height_mm<=x.max_cooler_height)&&(!x.max_radiator_mm||co.cooler_type!=='Liquid'||(co.radiator_mm||0)<=x.max_radiator_mm));sel.case=cs.id;
   sel.psu=cheapest('psu',x=>x.watt>=needWatt()).id;
   sel.mon=cheapest('mon').id;sel.kbm=cheapest('kbm').id;sel.head=cheapest('head').id;
-  step=0;refresh();toast('Eng arzon mos yig‘ma tuzildi');
+  step=0;refresh();toast('Eng arzon mos yig‘ma tuzildi','success');
 }
 const PROF=MODE==='aio'?{
  office:{aio:0},
@@ -735,14 +784,14 @@ function profile(name){
     Object.keys(p).forEach(k=>{const item=(DATA[k]||[])[p[k]];if(item)sel[k]=item.id;});
   }
   document.querySelectorAll('.prof').forEach(b=>b.classList.toggle('on',b.dataset.p===name));
-  step=0;refresh();toast(name==='office'?'Ofis yig‘masi':name==='gaming'?'O‘yin yig‘masi':'Kuchli yig‘ma');
+  step=0;refresh();toast(name==='office'?'Arzon yig‘ma':name==='gaming'?'Optimal yig‘ma':'Kuchli yig‘ma','success');
 }
-function reset(){sel={};step=0;document.querySelectorAll('.prof').forEach(b=>b.classList.remove('on'));refresh();toast('Tozalandi');}
+function reset(){sel={};step=0;document.querySelectorAll('.prof').forEach(b=>b.classList.remove('on'));refresh();toast('Tozalandi','info');}
 function post(url,body){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value},body:JSON.stringify(body||{})});}
 async function save(){
   const n=prompt('Yig‘ma nomi:','Mening PCim');if(!n)return;
   const r=await post('/api/builds/save/',{name:n,mode:MODE,data:{s:sel},total:window._sale||0});
-  toast(r.ok?'Saqlandi':'Saqlanmadi');saved();
+  toast(r.ok?'Saqlandi':'Saqlanmadi',r.ok?'success':'error');saved();
 }
 async function saved(){
   const r=await fetch('/api/builds/list/');const j=await r.json();
@@ -751,26 +800,26 @@ async function saved(){
 function share(){
   const o={s:sel};
   location.hash=btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-  if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>toast('Havola nusxalandi')).catch(()=>toast('Havola tayyor'));
+  if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>toast('Havola nusxalandi','success')).catch(()=>toast('Havola tayyor','info'));
 }
 function setCur(c){cur=c;$('usd').classList.toggle('on',c==='USD');$('uzs').classList.toggle('on',c!=='USD');update();}
 refresh();saved();
 if(location.hash.length>5){try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
   sel=o.s||{};refresh();}catch(e){}}
-$('cards').addEventListener('click',e=>{if(e.target.closest('[data-unsel]')){const k=ROWS[step].k;sel[k]=null;refresh();toast('Tanlov olib tashlandi');return;}const c=e.target.closest('.card');if(c)choose(c.dataset.id);});
+$('cards').addEventListener('click',e=>{if(e.target.closest('[data-unsel]')){const k=ROWS[step].k;sel[k]=null;refresh();toast('Tanlov olib tashlandi','info');return;}const c=e.target.closest('.card');if(c)choose(c.dataset.id);});
 $('steplist').addEventListener('click',e=>{const s=e.target.closest('.step');if(s)go(+s.dataset.i);});
 $('slots').addEventListener('click',e=>{const s=e.target.closest('.slot');if(s){const i=ROWS.findIndex(r=>r.k===s.dataset.k);if(i>=0)go(i);}});
 $('tbody').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(b){sel[b.dataset.remove]=null;refresh();}});
 $('saveditems').addEventListener('click',async e=>{
   const a=e.target.closest('[data-l]'),d=e.target.closest('[data-d]');
   if(a){const r=await post('/api/builds/load/'+a.dataset.l+'/');const j=await r.json();
-    if(j.data){sel=j.data.s||{};refresh();toast(j.name+' yuklandi');}}
+    if(j.data){sel=j.data.s||{};refresh();toast(j.name+' yuklandi','success');}}
   if(d){await post('/api/builds/delete/'+d.dataset.d+'/');saved();}
 });
 $('steplist').parentNode.addEventListener('click',e=>{if(e.target.tagName==='H4')go(0);});
 $('sortbtn').onclick=()=>{sortAsc=!sortAsc;renderCards();};
 $('search').oninput=e=>{query=e.target.value;renderCards();};
-$('unselect').onclick=()=>{const k=ROWS[step].k;if(sel[k]!=null){sel[k]=null;refresh();toast('Tanlov olib tashlandi');}};
+$('unselect').onclick=()=>{const k=ROWS[step].k;if(sel[k]!=null){sel[k]=null;refresh();toast('Tanlov olib tashlandi','info');}};
 $('prev').onclick=()=>go(step-1);$('next').onclick=()=>go(step+1);
 $('reset').onclick=reset;
 $('save').onclick=save;$('share').onclick=share;
@@ -778,14 +827,14 @@ $('usd').onclick=()=>setCur('USD');$('uzs').onclick=()=>setCur('UZS');
 const addBuildBtn=$('add-build-cart');
 if(addBuildBtn)addBuildBtn.onclick=()=>{
   const items=ROWS.map(r=>{const x=get(r.k);return x?{kind:r.k,id:x.id,qty:1}:null;}).filter(Boolean);
-  if(!items.length){toast('Avval kamida bitta qism tanlang');return;}
+  if(!items.length){toast('Avval kamida bitta qism tanlang','warning');return;}
   $('build-cart-items').value=JSON.stringify(items);
   $('build-cart-form').submit();
 };
 
 document.querySelectorAll('.prof').forEach(b=>b.onclick=()=>profile(b.dataset.p));
 $('copy').onclick=async()=>{let t='BYPC — Mening kompyuterim:\n';ROWS.forEach(r=>{const x=get(r.k);if(x)t+=r.t+': '+pname(x)+' ('+dollar(x.price)+')\n';});
- t+='Jami: '+(window._sale?dollar(window._sale):'$0');try{await navigator.clipboard.writeText(t);toast('Nusxalandi');}catch(e){toast('Nusxalab bo‘lmadi');}};
+ t+='Jami: '+(window._sale?dollar(window._sale):'$0');try{await navigator.clipboard.writeText(t);toast('Nusxalandi','success');}catch(e){toast('Nusxalab bo‘lmadi','error');}};
 </script>
 </body>
 </html>

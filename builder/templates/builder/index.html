@@ -78,17 +78,13 @@ h2{font:800 26px "Bricolage Grotesque",sans-serif;margin:2px 0 3px;letter-spacin
 .card-aio .nm .aio-meta{font:600 11px/1.3 "JetBrains Mono",monospace;color:var(--mute)}
 .card-kbm .sp{margin:0}
 .card-aio .pr,.card-kbm .pr{margin:0;font:800 16px "Bricolage Grotesque",sans-serif;color:var(--acc)}
-.kbm-shot{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:5px}
-.kbm-chip{position:relative;width:84px;height:74px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(150deg,rgba(43,76,255,.16),rgba(123,63,242,.1));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;box-shadow:0 6px 14px var(--shadow),inset 0 0 0 1px rgba(255,255,255,.35);overflow:hidden}
+.kbm-shot{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.kbm-chip{position:relative;width:84px;height:60px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(150deg,rgba(43,76,255,.16),rgba(123,63,242,.1));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;box-shadow:0 6px 14px var(--shadow),inset 0 0 0 1px rgba(255,255,255,.35);overflow:hidden}
 .kbm-chip:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 20%,rgba(255,255,255,.55),transparent 52%)}
-.kbm-chip:after{content:"";position:absolute;left:10px;right:10px;bottom:22px;height:1px;background:linear-gradient(90deg,transparent,rgba(43,76,255,.35),transparent)}
-.kbm-chip svg{position:relative;z-index:1;width:46px;height:46px;color:var(--acc);filter:drop-shadow(0 2px 4px rgba(43,76,255,.18))}
-.kbm-sub{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:2;font:700 8px "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:2px 7px;border-radius:99px;background:rgba(43,76,255,.08);white-space:nowrap}
+.kbm-chip svg{position:relative;z-index:1;width:44px;height:44px;color:var(--acc);filter:drop-shadow(0 2px 4px rgba(43,76,255,.18))}
 [data-theme="dark"] .kbm-chip{background:linear-gradient(150deg,rgba(127,155,255,.22),rgba(169,137,255,.14));box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 0 0 1px rgba(127,155,255,.18)}
 [data-theme="dark"] .kbm-chip:before{background:radial-gradient(circle at 75% 20%,rgba(127,155,255,.28),transparent 55%)}
-[data-theme="dark"] .kbm-chip:after{background:linear-gradient(90deg,transparent,rgba(127,155,255,.45),transparent)}
 [data-theme="dark"] .kbm-chip svg{color:#9fb2ff;filter:drop-shadow(0 2px 8px rgba(127,155,255,.35))}
-[data-theme="dark"] .kbm-sub{color:#c6d4ff;background:rgba(127,155,255,.14);border:1px solid rgba(127,155,255,.18)}
 .cpu-shot{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .cpu-chip{position:relative;isolation:isolate;width:70px;height:70px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(145deg,rgba(43,76,255,.2),rgba(123,63,242,.12));display:grid;place-items:center;box-shadow:0 4px 10px var(--shadow),inset 0 0 0 1px rgba(255,255,255,.3)}
 .cpu-chip:before{content:"";position:absolute;inset:6px;border:1px dashed rgba(43,76,255,.42);border-radius:3px;background:linear-gradient(135deg,var(--panel),var(--soft))}
@@ -187,6 +183,9 @@ h2{font:800 26px "Bricolage Grotesque",sans-serif;margin:2px 0 3px;letter-spacin
 .slot.filled{background:rgba(43,76,255,.35);box-shadow:inset 3px 0 0 var(--rig-accent);color:#fff}
 .slot b{display:block;font:700 10px "JetBrains Mono",monospace;letter-spacing:.08em}
 .slot span{display:block;font:500 10px "JetBrains Mono",monospace;opacity:.8;line-height:1.4}
+.slot-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.slot-row span{flex:1;min-width:0;opacity:.85;overflow-wrap:anywhere}
+.slot-row em{flex:none;font:700 10px "JetBrains Mono",monospace;font-style:normal;opacity:.95;white-space:nowrap}
 .pnum{font:800 28px "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:8px 0 2px}
 .pbar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:6px}
 .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:.25s}
@@ -387,22 +386,37 @@ const ssdForm=f=>f==='External'?'Tashqi':(f==='2.5"'?'2.5&quot;':(f||'—'));
 const ssdCap=g=>g?(g>=1000&&g%1000===0?(g/1000)+'TB':g+'GB'):'SSD';
 function ssdTitle(x){
   const cap=ssdCap(x.capacity_gb);
-  const brand=String(x&&x.brand||'').trim();
-  const model=String(x&&x.name||'').trim();
-  let tail='';
-  if(brand && model){
-    const bl=brand.toLowerCase(), ml=model.toLowerCase();
-    tail = ml.includes(bl) ? model : (brand+' ('+model+')');
-  } else {
-    tail = brand || model;
+  const iface=String(x&&x.interface||'').trim();
+  const tail=String(pname(x)||'').trim();
+  return [cap, iface, tail?'('+tail+')':''].filter(Boolean).join(' ') || 'SSD';
+}
+function kbmMeta(x){
+  const conn=x.connection==='Wireless'?'Wireless':'Wired';
+  const color=String(x.color||'').trim();
+  return [color?color.charAt(0).toUpperCase()+color.slice(1):'',conn].filter(Boolean).join(', ');
+}
+function cardTitle(k,x){
+  if(!x)return '';
+  if(k==='aio'){
+    const meta=[x.chipset,aioRam(x),(x.screen_type||'flat').toUpperCase()].filter(Boolean);
+    return pname(x)+(meta.length?' ('+meta.join(', ')+')':'');
   }
-  return [cap, tail].filter(Boolean).join(' ') || 'SSD';
+  if(k==='cpu'){
+    const cores=Number(x.cores||0),threads=Number(x.threads||cores);
+    const turbo=x.max_turbo_ghz?String(Number(x.max_turbo_ghz)):'';
+    const p=cpuW(x),power=p?(p+'W'+(x.max_turbo_power_w?'/'+Number(x.max_turbo_power_w)+'W':'')):'';
+    const line=[turbo?(turbo+'GHz'):'',cores?(cores+'/'+(threads||cores)):'',cpuCache(x),x.socket,power].filter(Boolean).join(', ');
+    return pname(x)+(line?' ('+line+')':'');
+  }
+  if(k==='ram')return ramTitle(x);
+  if(k==='ssd')return ssdTitle(x);
+  if(k==='kbm')return pname(x)+' ('+kbmMeta(x)+')';
+  return pname(x);
 }
 const ssdInfo=x=>{
   const sp=x.speed_mbs?(x.speed_mbs+' MB/s'):'';
-  const iface=x.interface==='SATA'?'SSD':(x.interface||'');
   const gen=x.pcie_gen||'';
-  return [sp, iface, gen].filter(Boolean).join(' · ');
+  return [sp, gen].filter(Boolean).join(' · ');
 };
 function needWatt(){const c=get('cpu'),g=get('gpu');if(!c&&!g)return 0;const calc=Math.round((cpuW(c)+(g?g.watt||0:0)+75)*1.3/50)*50;return Math.max(calc,g?g.recommended_psu_w||0:0);}
 function allowed(k){
@@ -621,12 +635,10 @@ function renderCards(){
        '<g fill="currentColor"><rect x="12.5" y="26.5" width="3.2" height="2.4" rx=".8"/><rect x="17.2" y="26.5" width="3.2" height="2.4" rx=".8"/><rect x="21.9" y="26.5" width="3.2" height="2.4" rx=".8"/><rect x="26.6" y="26.5" width="3.2" height="2.4" rx=".8"/><rect x="14.5" y="30.8" width="3.2" height="2.4" rx=".8"/><rect x="19.2" y="30.8" width="3.2" height="2.4" rx=".8"/><rect x="23.9" y="30.8" width="3.2" height="2.4" rx=".8"/><rect x="17" y="35" width="10" height="2.4" rx="1"/></g>'+
        '<rect x="42" y="22" width="16" height="22" rx="8" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="2.3"/>'+
        '<path d="M50 22v7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M42 29h16" stroke="currentColor" stroke-opacity=".35" stroke-width="1.6"/></svg>';
-     const sub=wireless?'Wireless':'Wired';
-     const color=x.color?(' ('+String(x.color).charAt(0).toUpperCase()+String(x.color).slice(1)+')'):'';
-     const nm=(pname(x)+color).replace(/"/g,'&quot;');
+     const nm=(pname(x)+' ('+kbmMeta(x)+')').replace(/"/g,'&quot;');
      return '<div class="card card-kbm '+(sel.kbm===x.id?'sel':'')+'" data-id="'+x.id+'">'+
        (sel.kbm===x.id?'<button class="unsel" data-unsel="1" title="Olib tashlash">×</button>':'')+
-       '<div class="kbm-shot" aria-hidden="true"><div class="kbm-chip">'+icon+'<span class="kbm-sub">'+sub+'</span></div></div>'+
+       '<div class="kbm-shot" aria-hidden="true"><div class="kbm-chip">'+icon+'</div></div>'+
        '<div class="kbm-info"><span class="nm" title="'+nm+'">'+nm+'</span>'+
        '<span class="sp">'+specs('kbm',x)+'</span><span class="pr">'+money(x.price)+'</span></div></div>';
    }
@@ -651,8 +663,10 @@ function renderRig(){
   const shown=ROWS.filter(r=>!r.o||get(r.k)!=null);
   $('slots').innerHTML=shown.map((r,i)=>{const x=get(r.k);
     const firstOptional=!!r.o&&(i===0||!shown[i-1].o);
+    const title=x?String(cardTitle(r.k,x)):'';
+    const val=x?'<div class="slot-row"><span title="'+title.replace(/"/g,'&quot;')+'">'+title+'</span>'+(x.price?'<em>'+money(x.price)+'</em>':'')+'</div>':'<span>— tanlanmagan —</span>';
     return (firstOptional?'<div class="rigsep"></div>':'')+
-    '<div class="slot '+(x?'filled':'')+'" data-k="'+r.k+'"><b>'+r.t+'</b><span>'+(x?pname(x):'— tanlanmagan —')+'</span></div>'}).join('');
+    '<div class="slot '+(x?'filled':'')+'" data-k="'+r.k+'"><b>'+r.t+'</b>'+val+'</div>'}).join('');
 }
 function update(){
   let total=0;

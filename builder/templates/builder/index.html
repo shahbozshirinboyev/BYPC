@@ -36,7 +36,7 @@ button.on{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
 @media(max-width:1180px){.layout{grid-template-columns:1fr}.steps,.right{position:static!important}}
 .steps{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;position:sticky;top:80px}
 .sep{font:700 9px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--mute);border-top:1px dashed var(--line);margin:10px 8px 4px;padding-top:8px}
-.rigsep{border-top:1px dashed rgba(255,255,255,.22);margin:8px 2px}
+.rigsep{border-top:1px dashed var(--line);margin:8px 2px}
 .steps h4{font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--mute);margin:6px 8px 10px}
 .step{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:10px;cursor:pointer;transition:.15s}
 .step:hover{background:var(--soft)}
@@ -176,17 +176,25 @@ h2{font:800 26px "Bricolage Grotesque",sans-serif;margin:2px 0 3px;letter-spacin
 .right{position:sticky;top:80px;display:grid;gap:12px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 .panel h3{font:800 14px "Bricolage Grotesque",sans-serif;margin:0 0 12px}
-.rig{background:linear-gradient(160deg,var(--rig-from),var(--rig-to));border-radius:14px;padding:14px;position:relative;min-height:300px;overflow:hidden}
-.mode-aio .rig{min-height:0}
-.rigtitle{font:700 9px "JetBrains Mono",monospace;letter-spacing:.15em;color:var(--rig-title);padding-bottom:8px;margin-bottom:9px;border-bottom:1px solid rgba(255,255,255,.12)}
-.slot{border:0;background:rgba(255,255,255,.045);border-radius:8px;padding:5px 9px;margin-bottom:3px;cursor:pointer;transition:.15s;color:var(--rig-text)}
-.slot:hover{background:rgba(255,255,255,.13)}
-.slot.filled{background:rgba(43,76,255,.35);box-shadow:inset 3px 0 0 var(--rig-accent);color:#fff}
-.slot b{display:block;font:700 10px "JetBrains Mono",monospace;letter-spacing:.08em}
-.slot span{display:block;font:500 10px "JetBrains Mono",monospace;opacity:.8;line-height:1.4}
-.slot-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.slot-row span{flex:1;min-width:0;opacity:.85;overflow-wrap:anywhere}
-.slot-row em{flex:none;font:700 10px "JetBrains Mono",monospace;font-style:normal;opacity:.95;white-space:nowrap}
+.rig{position:relative;min-height:0;overflow:hidden}
+#slots{display:flex;flex-direction:column;gap:3px}
+.rigtitle{font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--acc);padding-bottom:8px;margin-bottom:7px;border-bottom:1px solid var(--line)}
+.slot{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;column-gap:10px;border:0;border-left:3px solid transparent;background:transparent;border-radius:10px;padding:0;margin:0;cursor:pointer;transition:background .15s,color .15s,border-color .15s;color:var(--ink);border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.slot:hover{background:rgba(43,76,255,.09)}
+.slot:hover b{color:var(--acc)}
+.slot.filled{background:rgba(43,76,255,.1);border-left-color:var(--acc);color:var(--ink);border-bottom-color:transparent}
+.slot.filled:hover{background:rgba(43,76,255,.16)}
+.slot b{display:block;font:700 10px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--mute)}
+.slot.filled b{color:var(--acc)}
+.slot>span{display:block;min-width:0;font:500 11px "JetBrains Mono",monospace;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.slot-row span{flex:1;min-width:0;font:500 11px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-row em{flex:none;font:700 11px "JetBrains Mono",monospace;font-style:normal;color:var(--ink);white-space:nowrap}
+.slot.filled .slot-row em{color:var(--acc)}
+[data-theme="dark"] .slot.filled{background:rgba(43,76,255,.35);color:#fff}
+[data-theme="dark"] .slot.filled:hover{background:rgba(43,76,255,.48)}
+[data-theme="dark"] .slot.filled .slot-row em{color:#fff}
 .pricerow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 8px}
 .pnum{font:800 23px "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:0;line-height:1.1}
 .pricerow .cur{margin-bottom:0}
